@@ -1,0 +1,104 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Radio Azura API",
+        "description": "Public REST API endpoints for Radio Azura listener applications",
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://my-default-host.com",
+            "description": "Radio Azura API Server"
+        }
+    ],
+    "paths": {
+        "/api/v1/stations": {
+            "get": {
+                "tags": [
+                    "Stations"
+                ],
+                "summary": "List all public stations",
+                "operationId": "51b2bebc0ede1329db58c2d9686d4977",
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/v1/stations/{id}": {
+            "get": {
+                "tags": [
+                    "Stations"
+                ],
+                "summary": "Get station details",
+                "operationId": "5ff429df7ce3d4f47b7f9468c8711fd1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Station not found"
+                    }
+                }
+            }
+        },
+        "/api/v1/stations/{id}/now-playing": {
+            "get": {
+                "tags": [
+                    "Stations"
+                ],
+                "summary": "Get current now playing data",
+                "operationId": "aa9d9b405d53b9a5608ff34f31873068",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Successful operation"
+                    }
+                }
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Stations",
+            "description": "Stations"
+        }
+    ]
+}
