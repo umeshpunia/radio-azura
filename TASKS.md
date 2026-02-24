@@ -1,8 +1,8 @@
 # Radio Azura — Feature Tracker
 
-## ✅ Completed Features
+---
 
-### Phase 1 — Foundation, Auth, Roles & Queues
+## Phase 1 — Foundation, Auth, Roles & Queues ✅ COMPLETE
 
 - [x] Laravel 12 + Inertia.js + React SPA architecture
 - [x] Fortify authentication (login, register, password reset)
@@ -11,7 +11,9 @@
 - [x] Email system (SMTP via Hostinger)
 - [x] Session management (database-backed)
 
-### Phase 2 — Stations, Media & Storage
+---
+
+## Phase 2 — Stations, Media & Storage ✅ COMPLETE
 
 - [x] Station CRUD with timezone support
 - [x] Media upload with FFprobe metadata extraction
@@ -21,18 +23,22 @@
 - [x] Storage quota enforcement per admin
 - [x] Premium UI with GlassCard components and animations
 
-### Phase 3 — Playlists, Scheduling & Auto-DJ
+---
+
+## Phase 3 — Playlists, Scheduling & Auto-DJ ✅ COMPLETE
 
 - [x] Playlist CRUD (standard, sequential, shuffle, weighted)
 - [x] Playlist scheduling (date/time ranges, recurring)
 - [x] Schedule conflict detection
 - [x] Liquidsoap config generation and process management
 - [x] Auto-DJ with smart track selection (PlaylistTypeService)
-- [x] Rules engine — 6 rules (artist separation, track rotation, genre balancing, time restrictions, explicit content filter, jingle spacing)
+- [x] Rules engine — 6 rules (artist separation, track rotation, genre balancing, time restrictions, explicit content, jingle spacing)
 - [x] Crossfade, EBU R128 normalization, silence detection
 - [x] Source switching and failover (fallback source + zombie cleanup)
 
-### Phase 4 — Streaming, Live & Orchestration
+---
+
+## Phase 4 — Streaming, Live & Orchestration ✅ COMPLETE
 
 - [x] Icecast config generation and process management
 - [x] Station orchestrator (start/stop/restart/reload)
@@ -42,7 +48,9 @@
 - [x] CDN edge node integration
 - [x] Stream health checks with auto-restart
 
-### Phase 5 — Analytics, Public Pages & API
+---
+
+## Phase 5 — Analytics, Public Pages & API ✅ COMPLETE
 
 - [x] Listener tracking (sessions, heartbeat, geo data)
 - [x] Analytics dashboard with charts
@@ -56,7 +64,9 @@
 - [x] REST API v1 with API key authentication
 - [x] Station Programs (scheduled shows)
 
-### Phase 6 — HA, Deployment, Security & Advanced
+---
+
+## Phase 6 — HA, Deployment, Security & Advanced ✅ COMPLETE
 
 - [x] Scheduler (health checks every minute, daily cleanup/backup)
 - [x] Supervisor health command
@@ -73,50 +83,156 @@
 
 ---
 
-## ⚠️ Needs Enhancement
+## Phase 7 — Live Experience & Security Hardening 🔴 HIGH PRIORITY
 
-- [ ] **Song impact reports** — Per-song listener delta tracking (currently basic analytics only)
-- [ ] **SoundExchange reporting** — Verify CSV matches official SoundExchange spec
-- [ ] **Custom branding** — CSS/JS injection per station (no UI yet)
-- [ ] **S3 storage management** — Storage location selector in settings (AWS keys in .env but no UI)
-- [ ] **Remote relay management UI** — RelayService exists but no frontend page
-- [ ] **Webhook presets** — Built-in templates for Slack, Discord, TuneIn (currently generic only)
-- [ ] **Advanced playlist types** — "Once per X songs/minutes/hour" interval scheduling
+### 7.1 Web DJ (Browser Broadcasting)
 
----
+- [ ] WebRTC/WebAudio capture from browser microphone
+- [ ] Real-time encoding to Icecast source (Opus/MP3)
+- [ ] DJ dashboard with levels meter, mute, disconnect
+- [ ] No extra software required for DJs
 
-## ❌ Missing Features (vs AzuraCast)
+### 7.2 Two-Factor Authentication
 
-### 🔴 High Priority
+- [ ] TOTP 2FA setup (Google Authenticator, Authy)
+- [ ] QR code generation during setup
+- [ ] Recovery codes
+- [ ] Enforce 2FA for Super Admin accounts
 
-- [ ] **Web DJ** — Browser-based broadcasting via WebRTC/WebAudio (no extra software needed)
-- [ ] **Two-Factor Auth (2FA)** — TOTP authentication for admin accounts
-- [ ] **DJ scheduling** — Assign live DJ time slots to specific streamers
+### 7.3 DJ Scheduling
 
-### 🟡 Medium Priority
+- [ ] Assign time slots to specific streamer/DJ accounts
+- [ ] Visual calendar for DJ schedule
+- [ ] Auto-enable/disable DJ source based on schedule
+- [ ] Conflict detection with other DJs
 
-- [ ] **HLS streaming** — HTTP Live Streaming (M3U8 adaptive bitrate) alongside Icecast
-- [ ] **Podcast hosting** — Episode upload, RSS feed generation, public podcast pages
-- [ ] **SFTP access** — Built-in SFTP server for bulk media upload
-- [ ] **Real-time Now Playing** — WebSocket push via Centrifugo (eliminate polling)
-- [ ] **Multi-language (i18n)** — Internationalization support (40+ languages in AzuraCast)
-- [ ] **Live recording** — Auto-record live DJ broadcasts to files
-- [ ] **Custom branding UI** — Admin interface for CSS/JS injection per station
+### 7.4 Live Recording
 
-### 🟠 Lower Priority
-
-- [ ] **Stereo Tool integration** — Upload binary + .sts config for pro audio processing
-- [ ] **Shoutcast DNAS support** — Alternative streaming frontend to Icecast
-- [ ] **GeoIP analytics** — Listener geographic distribution maps
-- [ ] **Station cloning** — Duplicate station settings to create a new one
-- [ ] **Custom media fields** — User-defined metadata fields on tracks
-- [ ] **Ad insertion** — Pre-roll / mid-roll ad scheduling
-- [ ] **Plugin / extension architecture** — Modular plugin system
-- [ ] **White-label theming** — Complete visual customization per tenant
+- [ ] Auto-record live DJ broadcasts to file
+- [ ] Configurable recording format (MP3, FLAC, OGG)
+- [ ] Storage management for recordings
+- [ ] Download/stream past recordings from dashboard
 
 ---
 
-## Artisan Commands Reference
+## Phase 8 — Modern Streaming & Podcast Platform 🟡 MEDIUM PRIORITY
+
+### 8.1 HLS Streaming (Adaptive Bitrate)
+
+- [ ] HTTP Live Streaming output alongside Icecast
+- [ ] M3U8 playlist generation
+- [ ] Multiple quality tiers (128k, 256k, 320k)
+- [ ] Compatible with mobile players and CDNs
+
+### 8.2 Podcast Hosting
+
+- [ ] Podcast model with episodes, seasons, cover art
+- [ ] Audio file upload for episodes
+- [ ] Auto-generate RSS feed (iTunes/Spotify compatible)
+- [ ] Public podcast page with episode player
+- [ ] Episode scheduling (publish at future date)
+
+### 8.3 SFTP Access
+
+- [ ] Built-in SFTP server for bulk media upload
+- [ ] Per-station SFTP credentials
+- [ ] Auto-process uploaded files (metadata extraction)
+- [ ] Upload progress tracking in dashboard
+
+### 8.4 Real-Time Now Playing (WebSocket)
+
+- [ ] Centrifugo or Laravel Reverb integration
+- [ ] WebSocket push for Now Playing updates
+- [ ] Eliminate polling from public player
+- [ ] Real-time listener count updates
+
+---
+
+## Phase 9 — Internationalization & Branding 🟡 MEDIUM PRIORITY
+
+### 9.1 Multi-Language (i18n)
+
+- [ ] Laravel localization setup
+- [ ] React i18n integration (react-i18next)
+- [ ] Extract all UI strings to translation files
+- [ ] Language selector in settings
+- [ ] RTL support for Arabic/Hebrew
+
+### 9.2 Custom Branding
+
+- [ ] Admin UI for custom CSS injection (global + per station)
+- [ ] Custom JavaScript injection
+- [ ] Logo and favicon upload
+- [ ] Theme color picker
+- [ ] White-label mode (remove Radio Azura branding)
+
+### 9.3 Enhanced Reporting
+
+- [ ] Per-song listener impact graph (delta tracking)
+- [ ] SoundExchange-compliant CSV export
+- [ ] Webhook preset templates (Slack, Discord, TuneIn, Twitter)
+- [ ] S3 storage location management UI
+- [ ] Remote relay management page
+
+---
+
+## Phase 10 — Pro Audio & Advanced Features 🟠 LOWER PRIORITY
+
+### 10.1 Stereo Tool Integration
+
+- [ ] Upload Stereo Tool binary via admin panel
+- [ ] Upload .sts processing profiles per station
+- [ ] Apply audio processing in Liquidsoap pipeline
+- [ ] Profile switching without restart
+
+### 10.2 Shoutcast DNAS Support
+
+- [ ] Shoutcast config generator (alternative to Icecast)
+- [ ] Process manager for Shoutcast
+- [ ] Station-level toggle: Icecast vs Shoutcast
+- [ ] Shoutcast v2 DNAS binary installer
+
+### 10.3 GeoIP Analytics
+
+- [ ] MaxMind GeoIP database integration
+- [ ] Listener geographic distribution maps
+- [ ] Country/city breakdown charts
+- [ ] Top regions report
+
+### 10.4 Station Management Extras
+
+- [ ] Station cloning (duplicate settings to new station)
+- [ ] Custom metadata fields on media tracks
+- [ ] Advanced playlist types (once per X songs/minutes/hour)
+- [ ] Playlist import/export (M3U, PLS)
+
+### 10.5 Monetization & Extensions
+
+- [ ] Ad insertion (pre-roll, mid-roll scheduling)
+- [ ] Plugin / extension architecture
+- [ ] Embeddable player widget builder
+- [ ] Public API rate limiting dashboard
+
+---
+
+## Summary
+
+| Phase        | Description                          | Status         |
+| ------------ | ------------------------------------ | -------------- |
+| **Phase 1**  | Foundation, Auth, Roles & Queues     | ✅ Complete    |
+| **Phase 2**  | Stations, Media & Storage            | ✅ Complete    |
+| **Phase 3**  | Playlists, Scheduling & Auto-DJ      | ✅ Complete    |
+| **Phase 4**  | Streaming, Live & Orchestration      | ✅ Complete    |
+| **Phase 5**  | Analytics, Public Pages & API        | ✅ Complete    |
+| **Phase 6**  | HA, Deployment, Security & Advanced  | ✅ Complete    |
+| **Phase 7**  | Live Experience & Security Hardening | 🔴 Not Started |
+| **Phase 8**  | Modern Streaming & Podcast Platform  | 🟡 Not Started |
+| **Phase 9**  | Internationalization & Branding      | 🟡 Not Started |
+| **Phase 10** | Pro Audio & Advanced Features        | 🟠 Not Started |
+
+---
+
+## Artisan Commands
 
 | Command                   | Description                                         |
 | ------------------------- | --------------------------------------------------- |
