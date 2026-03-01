@@ -1,3 +1,4 @@
+import { confirmAction } from '@/lib/alerts';
 import { Head, useForm, router } from '@inertiajs/react';
 import { useState } from 'react';
 import AppLayout from '@/layouts/app-layout';
@@ -40,8 +41,8 @@ export default function AdminPlaylists({ playlists, stations }: { playlists: any
         });
     };
 
-    const handleDelete = (id: string) => {
-        if (confirm('Are you sure you want to delete this playlist?')) {
+    const handleDelete = async (id: string) => {
+        if (await confirmAction("Confirm Action", 'Are you sure you want to delete this playlist?')) {
             router.delete(route('admin.playlists.destroy', id));
         }
     };

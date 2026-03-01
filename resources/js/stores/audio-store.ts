@@ -105,7 +105,11 @@ export const actions = {
 
     seekTo(pct: number) {
         const a = getAudio();
-        if (state.duration) { a.currentTime = pct * state.duration; }
+        if (state.duration && isFinite(state.duration)) {
+            a.currentTime = pct * state.duration;
+            state = { ...state, currentTime: a.currentTime };
+            emit();
+        }
     },
 
     setVolume(vol: number) {

@@ -1,3 +1,4 @@
+import { confirmAction } from '@/lib/alerts';
 import { useState, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
@@ -87,7 +88,7 @@ export default function Programs({ station }: { station: Station }) {
     };
 
     const handleDelete = async (programId: string) => {
-        if (!confirm('Are you sure you want to delete this program?')) return;
+        if (!(await confirmAction("Confirm Action", 'Are you sure you want to delete this program?'))) return;
         try {
             await axios.delete(`/api/stations/${station.id}/programs/${programId}`);
             fetchPrograms();

@@ -76,21 +76,30 @@ class LiquidsoapController extends Controller
                 ->get();
 
             if ($playlists->isEmpty()) {
-                \Illuminate\Support\Facades\Log::warning("No active playlist found for station {$station->id}.");
-                return response('No active playlist found', 404);
-            }
+                // If NO regular playlists exist or are enabled, find the fallback playlist
+                $fallbackPlaylist = $station->playlists()
+                    ->where('is_fallback', true)
+                    ->first();
 
-            $totalWeight = $playlists->sum('weight') ?: 1;
-            $rand = mt_rand(1, $totalWeight);
-            $currentWeight = 0;
-            foreach ($playlists as $p) {
-                $currentWeight += $p->weight;
-                if ($rand <= $currentWeight) {
-                    $playlist = $p;
-                    break;
+                if ($fallbackPlaylist) {
+                    $playlist = $fallbackPlaylist;
+                } else {
+                    \Illuminate\Support\Facades\Log::warning("No active or fallback playlist found for station {$station->id}.");
+                    return response('No active playlist found', 404);
                 }
+            } else {
+                $totalWeight = $playlists->sum('weight') ?: 1;
+                $rand = mt_rand(1, $totalWeight);
+                $currentWeight = 0;
+                foreach ($playlists as $p) {
+                    $currentWeight += $p->weight;
+                    if ($rand <= $currentWeight) {
+                        $playlist = $p;
+                        break;
+                    }
+                }
+                $playlist = $playlist ?? $playlists->first();
             }
-            $playlist = $playlist ?? $playlists->first();
         }
 
         // 4. Get next track using PlaylistTypeService
@@ -155,12 +164,14 @@ class LiquidsoapController extends Controller
      */
     private function logHistory(Station $station, \App\Models\Media $media): void
     {
-        \App\Models\SongHistory::create([
+        $history = \App\Models\SongHistory::create([
             'station_id' => $station->id,
             'media_id' => $media->id,
             'artist' => $media->artist,
             'title' => $media->title,
             'played_at' => Carbon::now(),
         ]);
+
+        \App\Jobs\SyncExternalDirectoryMetadataJob::dispatch($station, $history);
     }
 }

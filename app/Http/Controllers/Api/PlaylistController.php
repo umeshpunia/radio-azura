@@ -37,8 +37,14 @@ class PlaylistController extends Controller
             'name' => 'required|string|max:255',
             'type' => 'required|string|in:default,scheduled,jingle,custom',
             'is_enabled' => 'boolean',
+            'is_fallback' => 'boolean',
             'weight' => 'integer|min:1|max:20',
         ]);
+
+        if ($validated['is_fallback'] ?? false) {
+            $station->playlists()->update(['is_fallback' => false]);
+            $validated['is_fallback'] = true;
+        }
 
         $playlist = $station->playlists()->create($validated);
 
@@ -55,8 +61,14 @@ class PlaylistController extends Controller
             'name' => 'string|max:255',
             'type' => 'string|in:default,scheduled,jingle,custom',
             'is_enabled' => 'boolean',
+            'is_fallback' => 'boolean',
             'weight' => 'integer|min:1|max:20',
         ]);
+
+        if ($validated['is_fallback'] ?? false) {
+            $station->playlists()->where('id', '!=', $playlist->id)->update(['is_fallback' => false]);
+            $validated['is_fallback'] = true;
+        }
 
         $playlist->update($validated);
 
@@ -88,12 +100,12 @@ class PlaylistController extends Controller
         // Only attach if it belongs to the station
         $media = $station->media()->findOrFail($validated['media_id']);
 
-        $playlist->media()->syncWithoutDetaching([
-            $media->id => [
-                'id' => (string) \Illuminate\Support\Str::uuid(),
+        if (!$playlist->media()->where('media_id', $media->id)->exists()) {
+            $playlist->media()->attach($media->id, [
+                'id' => \Illuminate\Support\Str::uuid()->toString(),
                 'weight' => $validated['weight'] ?? 0,
-            ]
-        ]);
+            ]);
+        }
 
         return response()->json(['message' => 'Media attached']);
     }

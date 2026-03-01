@@ -23,17 +23,19 @@ class SecurityHeadersMiddleware
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
-        // Content Security Policy
-        $response->headers->set('Content-Security-Policy', implode('; ', [
-            "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-            "font-src 'self' https://fonts.gstatic.com data:",
-            "img-src 'self' data: blob:",
-            "media-src 'self' blob: *",
-            "connect-src 'self' ws: wss: *",
-            "frame-ancestors 'self'",
-        ]));
+        // Content Security Policy (production only — Vite dev server uses IPv6 origins that CSP rejects)
+        if (!app()->environment('local', 'development')) {
+            $response->headers->set('Content-Security-Policy', implode('; ', [
+                "default-src 'self'",
+                "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+                "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.bunny.net",
+                "font-src 'self' https://fonts.gstatic.com https://fonts.bunny.net data:",
+                "img-src 'self' data: blob:",
+                "media-src 'self' blob: *",
+                "connect-src 'self' ws: wss: *",
+                "frame-ancestors 'self'",
+            ]));
+        }
 
         return $response;
     }

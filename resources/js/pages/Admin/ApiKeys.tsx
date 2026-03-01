@@ -1,3 +1,4 @@
+import { confirmAction } from '@/lib/alerts';
 import { useState, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
@@ -58,13 +59,13 @@ export default function ApiKeys() {
     };
 
     const handleRevoke = async (id: string) => {
-        if (!confirm('Revoke this API key? It will stop working immediately.')) return;
+        if (!(await confirmAction("Confirm Action", 'Revoke this API key? It will stop working immediately.'))) return;
         await axios.post(`/api/admin/api-keys/${id}/revoke`);
         fetchKeys();
     };
 
     const handleDelete = async (id: string) => {
-        if (!confirm('Permanently delete this API key?')) return;
+        if (!(await confirmAction("Confirm Action", 'Permanently delete this API key?'))) return;
         await axios.delete(`/api/admin/api-keys/${id}`);
         fetchKeys();
     };

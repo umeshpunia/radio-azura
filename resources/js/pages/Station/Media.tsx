@@ -1,22 +1,24 @@
 import { Head, usePage } from '@inertiajs/react';
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
 import { dashboard } from '@/routes';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Folder, FileAudio, UploadCloud, Trash2, Search, RefreshCw } from 'lucide-react';
+import { Folder, FileAudio, UploadCloud, Trash2, Search, RefreshCw, Download, FileUp } from 'lucide-react';
 import axios from 'axios';
 
-// Add global route declaration for Ziggy if missing locally
-declare function route(name: string, params?: any): string;
+
+
+import { toast } from 'sonner';
+import { confirmAction, successAlert } from '@/lib/alerts';
 
 export default function StationMedia({ station }: { station: any }) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: dashboard().url },
-        { title: 'Manage Stations', href: route('station.manage') },
-        { title: station.name, href: route('station.show', station.id) },
+        { title: 'Manage Stations', href: '/stations' },
+        { title: station.name, href: `/station/${station.id}` },
         { title: 'Media Library', href: '#' },
     ];
 
@@ -24,11 +26,12 @@ export default function StationMedia({ station }: { station: any }) {
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
+    const csvInputRef = useRef<HTMLInputElement>(null);
 
     const fetchMedia = useCallback(async () => {
         setLoading(true);
         try {
-            const response = await axios.get(route('api.stations.media.index', station.id));
+            const response = await axios.get(`/api/stations/${station.id}/media`);
             setMediaItems(response.data.data || []);
         } catch (error) {
             console.error("Failed to fetch media", error);
@@ -50,24 +53,44 @@ export default function StationMedia({ station }: { station: any }) {
         Array.from(files).forEach((file) => formData.append('files[]', file));
 
         try {
-            await axios.post(route('api.stations.media.store', station.id), formData, {
+            await axios.post(`/api/stations/${station.id}/media`, formData, {
                 headers: { 'Content-Type': 'multipart/form-data' },
             });
             fetchMedia(); // Refresh list after upload
         } catch (error) {
             console.error("Upload failed", error);
-            alert("Failed to upload media. Please check quota limits and file sizes.");
+            toast.error("Failed to upload media. Please check quota limits and file sizes.");
         } finally {
             setUploading(false);
             if (event.target) event.target.value = ''; // Reset input
         }
     };
 
+    const handleExportCsv = () => {
+        window.open(`/api/stations/${station.id}/bulk-media/export`, '_blank');
+    };
+
+    const handleImportCsv = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        const formData = new FormData();
+        formData.append('csv', file);
+        try {
+            const res = await axios.post(`/api/stations/${station.id}/bulk-media/import`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+            successAlert(`CSV imported`, `${res.data.updated || 0} tracks updated.`);
+            fetchMedia();
+        } catch (error: any) {
+            toast.error(error.response?.data?.message || 'CSV import failed.');
+        } finally {
+            if (event.target) event.target.value = '';
+        }
+    };
+
     const handleDelete = async (mediaId: string) => {
-        if (!confirm('Are you sure you want to delete this track?')) return;
+        if (!(await confirmAction('Delete Track?', 'Are you sure you want to delete this track?'))) return;
         
         try {
-            await axios.delete(route('api.stations.media.destroy', { station: station.id, media: mediaId }));
+            await axios.delete(`/api/stations/${station.id}/media/${mediaId}`);
             setMediaItems(items => items.filter(item => item.id !== mediaId));
         } catch (error) {
             console.error("Delete failed", error);
@@ -107,7 +130,7 @@ export default function StationMedia({ station }: { station: any }) {
                         <p className="text-sm text-neutral-500 mt-1">Manage tracks, playlists, and uploaded content.</p>
                     </div>
                     
-                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                    <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
                         <div className="relative flex-1 sm:w-64">
                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-neutral-500" />
                             <Input
@@ -118,9 +141,18 @@ export default function StationMedia({ station }: { station: any }) {
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
                         </div>
-                        <Button variant="outline" size="icon" onClick={fetchMedia} disabled={loading}>
+                        <Button variant="outline" size="icon" onClick={fetchMedia} disabled={loading} title="Refresh">
                             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
                         </Button>
+                        <Button variant="outline" size="sm" onClick={handleExportCsv} title="Export metadata as CSV">
+                            <Download className="mr-1.5 h-4 w-4" /> CSV Export
+                        </Button>
+                        <div className="relative">
+                            <input type="file" ref={csvInputRef} className="hidden" accept=".csv" onChange={handleImportCsv} />
+                            <Button variant="outline" size="sm" onClick={() => csvInputRef.current?.click()} title="Import metadata from CSV">
+                                <FileUp className="mr-1.5 h-4 w-4" /> CSV Import
+                            </Button>
+                        </div>
                         <div className="relative">
                             <input
                                 type="file"
@@ -131,7 +163,7 @@ export default function StationMedia({ station }: { station: any }) {
                                 onChange={handleFileUpload}
                                 disabled={uploading}
                             />
-                            <Label htmlFor="media-upload" className={`inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 cursor-pointer ${uploading ? 'opacity-50 cursor-not-allowed' : ''}`}>
+                            <Label htmlFor="media-upload" className={`inline-flex items-center justify-center rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground hover:bg-primary/90 h-9 px-4 py-2 cursor-pointer ${uploading ? 'opacity-50 cursor-not-allowed' : ''}`}>
                                 <UploadCloud className="mr-2 h-4 w-4" />
                                 {uploading ? 'Uploading...' : 'Upload Media'}
                             </Label>

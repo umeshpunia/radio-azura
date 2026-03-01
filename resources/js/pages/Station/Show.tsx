@@ -1,22 +1,23 @@
+import { confirmAction } from '@/lib/alerts';
 import { Head, Link, useForm } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
-import { dashboard } from '@/routes';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Activity, Settings, Save, Trash2, Check, ChevronsUpDown, Copy } from 'lucide-react';
+import { Activity, Settings, Save, Trash2, Check, ChevronsUpDown, Copy, Play, Square, RefreshCw, Mic } from 'lucide-react';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { useState, useEffect } from 'react';
-import { manage, update, destroy as destroyRoute, media, playlists, schedules } from '@/routes/station';
+import axios from 'axios';
 
 export default function StationShow({ station, timezones, initial_listeners = 0 }: { station: any, timezones: { id: string, label: string }[], initial_listeners?: number }) {
     const [open, setOpen] = useState(false);
     const [listeners, setListeners] = useState(initial_listeners);
     const [embedCopied, setEmbedCopied] = useState(false);
+    const [streamAction, setStreamAction] = useState<string | null>(null);
 
     const embedCode = `<iframe src="${typeof window !== 'undefined' ? window.location.origin : ''}/listen/${station.id}/embed" width="100%" height="160" frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>`;
 
@@ -27,28 +28,39 @@ export default function StationShow({ station, timezones, initial_listeners = 0 
     };
 
     const breadcrumbs: BreadcrumbItem[] = [
-        { title: 'Dashboard', href: dashboard().url },
-        { title: 'Manage Stations', href: manage.url() },
+        { title: 'Dashboard', href: '/dashboard' },
+        { title: 'Manage Stations', href: '/station/manage' },
         { title: station.name, href: '#' },
     ];
 
-    const { data, setData, put, processing, errors } = useForm({
+    const { data, setData, post, processing, errors } = useForm({
         name: station.name || '',
         description: station.description || '',
         timezone: station.timezone || 'UTC',
+        logo: null as File | null,
+        _method: 'put',
     });
 
     const { delete: destroy } = useForm();
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        put(update.url(station.id));
+        post(`/station/${station.id}`, { preserveScroll: true });
     };
 
-    const handleDelete = () => {
-        if (confirm('Are you sure you want to delete this station? All media and data will be lost.')) {
-            destroy(destroyRoute.url(station.id));
+    const handleDelete = async () => {
+        if (await confirmAction("Confirm Action", 'Are you sure you want to delete this station? All media and data will be lost.')) {
+            destroy(`/station/${station.id}`);
         }
+    };
+
+    const handleStreamAction = async (action: 'start' | 'stop' | 'restart') => {
+        setStreamAction(action);
+        try {
+            await axios.post(`/api/stations/${station.id}/${action}`);
+            window.location.reload();
+        } catch { alert(`Failed to ${action} station.`); }
+        setStreamAction(null);
     };
 
     // Live listener polling
@@ -89,9 +101,27 @@ export default function StationShow({ station, timezones, initial_listeners = 0 
                             <h3 className="mb-4 text-lg font-semibold flex items-center gap-2">
                                 <Activity className="h-5 w-5" /> Live Status
                             </h3>
-                            <div className="flex items-center gap-4">
-                                <div className={`h-4 w-4 rounded-full ${station.is_active ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`}></div>
-                                <span className="font-medium">{station.is_active ? 'Online and Broadcasting' : 'Offline'}</span>
+                            <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-4">
+                                    <div className={`h-4 w-4 rounded-full ${station.is_active ? 'bg-green-500 animate-pulse' : 'bg-red-500'}`}></div>
+                                    <span className="font-medium">{station.is_active ? 'Online and Broadcasting' : 'Offline'}</span>
+                                </div>
+                                <div className="flex gap-2">
+                                    {!station.is_active || !station.icecast_pid ? (
+                                        <Button size="sm" onClick={() => handleStreamAction('start')} disabled={!!streamAction}>
+                                            <Play className="mr-1 h-4 w-4" /> Start
+                                        </Button>
+                                    ) : (
+                                        <>
+                                            <Button size="sm" variant="outline" onClick={() => handleStreamAction('restart')} disabled={!!streamAction}>
+                                                <RefreshCw className="mr-1 h-4 w-4" /> Restart
+                                            </Button>
+                                            <Button size="sm" variant="destructive" onClick={() => handleStreamAction('stop')} disabled={!!streamAction}>
+                                                <Square className="mr-1 h-4 w-4" /> Stop
+                                            </Button>
+                                        </>
+                                    )}
+                                </div>
                             </div>
                             <div className="mt-6 grid gap-4 sm:grid-cols-2">
                                 <div className="rounded-lg bg-neutral-50 p-4 dark:bg-neutral-800/50">
@@ -178,6 +208,26 @@ export default function StationShow({ station, timezones, initial_listeners = 0 
                                     </Popover>
                                 </div>
 
+                                <div className="space-y-2 pt-2">
+                                    <Label htmlFor="logo">Station Logo</Label>
+                                    <div className="flex items-center gap-4">
+                                        {station.logo_path && (
+                                            <div className="h-12 w-12 rounded-lg bg-neutral-100 dark:bg-neutral-800 overflow-hidden shrink-0 shadow-sm border border-neutral-200 dark:border-neutral-700">
+                                                <img src={`/storage/${station.logo_path}`} alt="Station Logo" className="h-full w-full object-cover" />
+                                            </div>
+                                        )}
+                                        <Input 
+                                            id="logo" 
+                                            type="file" 
+                                            accept="image/*"
+                                            onChange={e => setData('logo', e.target.files ? e.target.files[0] : null)} 
+                                            className="cursor-pointer"
+                                        />
+                                    </div>
+                                    {errors.logo && <p className="text-sm text-red-500">{errors.logo}</p>}
+                                    <p className="text-xs text-neutral-500">Max size: 2MB. Recommended format: PNG or WebP with transparency.</p>
+                                </div>
+
                                 <div className="pt-4 flex items-center gap-4">
                                     <Button type="submit" disabled={processing} className="cursor-pointer">
                                         <Save className="mr-2 h-4 w-4" /> Save Changes
@@ -196,9 +246,11 @@ export default function StationShow({ station, timezones, initial_listeners = 0 
                          <div className="rounded-xl border border-neutral-200 bg-white shadow-sm p-6 dark:border-neutral-800 dark:bg-neutral-900">
                              <h3 className="mb-4 text-sm font-semibold uppercase tracking-wider text-neutral-500">Quick Actions</h3>
                              <div className="flex flex-col gap-2">
-                                 <Link href={media.url(station.id)} className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400">Media Library</Link>
-                                 <Link href={playlists.url(station.id)} className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400">Playlists</Link>
-                                 <Link href={schedules.url(station.id)} className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400">Scheduling Calendar</Link>
+                                 <Link href={`/station/${station.id}/media`} className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400">Media Library</Link>
+                                 <Link href={`/station/${station.id}/playlists`} className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400">Playlists</Link>
+                                 <Link href={`/station/${station.id}/schedules`} className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400">Scheduling Calendar</Link>
+                                 <Link href={`/station/${station.id}/djs`} className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400 flex items-center gap-1"><Mic className="h-3 w-3" /> DJ Accounts</Link>
+                                 <Link href={`/station/${station.id}/webhooks`} className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400">Webhooks</Link>
                                  <a href={`/listen/${station.id}`} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-indigo-600 hover:underline dark:text-indigo-400">View Public Page</a>
                                  
                                  <Dialog>

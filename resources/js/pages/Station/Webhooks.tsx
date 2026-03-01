@@ -1,3 +1,4 @@
+import { confirmAction } from '@/lib/alerts';
 import React, { useState, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
@@ -77,7 +78,7 @@ export default function Webhooks({ station }: WebhooksProps) {
     };
 
     const handleDelete = async (id: string) => {
-        if (!confirm('Are you sure you want to delete this webhook?')) return;
+        if (!(await confirmAction("Confirm Action", 'Are you sure you want to delete this webhook?'))) return;
         try {
             await axios.delete(`/api/stations/${station.id}/webhooks/${id}`);
             toast.success('Webhook deleted');

@@ -24,9 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
         
         $middleware->alias([
-            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
-            'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
-            'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+            'role' => \App\Http\Middleware\RoleOrPermissionMiddleware::class,
+            'permission' => \App\Http\Middleware\RoleOrPermissionMiddleware::class,
+            'role_or_permission' => \App\Http\Middleware\RoleOrPermissionMiddleware::class,
             'check.expiry' => \App\Http\Middleware\CheckAccountExpiry::class,
             'validate.api_key' => \App\Http\Middleware\ValidateApiKey::class,
         ]);

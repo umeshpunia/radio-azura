@@ -1,3 +1,4 @@
+import { confirmAction } from '@/lib/alerts';
 import AppLayout from '@/layouts/app-layout';
 import { BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
@@ -34,8 +35,8 @@ export default function Requests({ station, requests }: { station: any, requests
         post(`/station/${station.id}/requests/${id}/approve`);
     };
 
-    const handleReject = (id: string) => {
-        if (confirm('Are you sure you want to reject this request?')) {
+    const handleReject = async (id: string) => {
+        if (await confirmAction("Confirm Action", 'Are you sure you want to reject this request?')) {
              post(`/station/${station.id}/requests/${id}/reject`);
         }
     };

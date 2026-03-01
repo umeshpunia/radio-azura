@@ -26,6 +26,11 @@ Route::middleware(['auth', 'verified'])->group(function () {
         return Inertia::render('settings/appearance');
     })->name('appearance.edit');
 
-    Route::get('settings/two-factor', [TwoFactorAuthenticationController::class, 'show'])
-        ->name('two-factor.show');
+    Route::get('settings/two-factor', function () {
+        return \Inertia\Inertia::render('settings/two-factor');
+    })->name('two-factor.show');
+
+    Route::get('settings/language', function () {
+        return \Inertia\Inertia::render('settings/language');
+    })->name('language.edit');
 });

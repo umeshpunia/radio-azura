@@ -26,15 +26,14 @@ class UserController extends Controller
         $user = $request->user();
 
         if ($user->hasRole('Super Admin')) {
-            // Super Admins see only Admins/Radio Owners
-            $users = User::role('Admin')
-                ->with(['roles', 'stations', 'adminQuota'])
+            // Super Admins see all users
+            $users = User::with(['roles.permissions', 'stations', 'adminQuota'])
                 ->withCount('teamMembers')
                 ->latest()
                 ->paginate(15);
         } else {
             // Admins see themselves + users attached to their admin_id (their team)
-            $users = User::with('roles')
+            $users = User::with('roles.permissions')
                 ->where('id', $user->id)
                 ->orWhere('admin_id', $user->id)
                 ->latest()
@@ -101,7 +100,7 @@ class UserController extends Controller
 
         $newUser->assignRole($validated['role']);
 
-        // Admin Specific Initialization (Quotas and Initial Station)
+        // Admin Specific Initialization (Quotas, Station, Mount Point & Credentials)
         if ($isSuperAdmin && $validated['role'] === 'Admin') {
             // Setup Quota and Storage using Service
             $this->quotaService->setupNewAdmin($newUser, [
@@ -112,13 +111,32 @@ class UserController extends Controller
                 'max_team_members' => $validated['max_team_members'] ?? 5,
             ]);
 
-            // Create initial Radio Station if name provided
-            if (!empty($validated['radio_name'])) {
-                $newUser->stations()->create([
-                    'name' => $validated['radio_name'],
-                    'is_active' => true,
-                ]);
-            }
+            // Always create a Radio Station for the Admin
+            $stationName = !empty($validated['radio_name']) ? $validated['radio_name'] : $newUser->name . "'s Radio";
+            $station = $newUser->stations()->create([
+                'name' => $stationName,
+                'is_active' => true,
+            ]);
+
+            // Generate unique 5-character alphanumeric mount point path
+            do {
+                $mountPath = '/' . strtolower(Str::random(5));
+            } while (\App\Models\MountPoint::where('path', $mountPath)->exists());
+
+            // Auto-generate source password for broadcasting software
+            $sourcePassword = Str::random(16);
+
+            // Create the mount point with connection credentials
+            $station->mountPoints()->create([
+                'path' => $mountPath,
+                'status' => 'assigned',
+                'format' => 'mp3',
+                'bitrate' => 128,
+                'is_default' => true,
+                'max_listeners' => 100,
+                'source_password' => $sourcePassword,
+                'is_active' => true,
+            ]);
         }
 
         // Send welcome email with credentials

@@ -61,6 +61,24 @@ export default function PublicProfile({ station }: { station: any }) {
         };
     }, [sessionId]);
 
+    const handleShare = async () => {
+        const shareData = {
+            title: `${station.name} - Listen Live on RadioAzura`,
+            text: station.description || `Tune into ${station.name} live!`,
+            url: window.location.href,
+        };
+        try {
+            if (navigator.share) {
+                await navigator.share(shareData);
+            } else {
+                await navigator.clipboard.writeText(window.location.href);
+                alert('Link copied to clipboard!');
+            }
+        } catch (err) {
+            console.error('Error sharing:', err);
+        }
+    };
+
     const sendHeartbeat = async (action: 'connect' | 'ping' | 'disconnect') => {
         try {
             const csrfToken = document.head.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
@@ -229,7 +247,7 @@ export default function PublicProfile({ station }: { station: any }) {
                     <span className="font-semibold tracking-tight">RadioAzura</span>
                 </div>
                 <div>
-                    <Button variant="ghost" size="sm" className="rounded-full">
+                    <Button variant="ghost" size="sm" className="rounded-full" onClick={handleShare}>
                         <Share2 className="h-4 w-4 mr-2" /> Share Station
                     </Button>
                 </div>

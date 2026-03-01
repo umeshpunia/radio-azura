@@ -1,3 +1,4 @@
+import { confirmAction } from '@/lib/alerts';
 import { useState, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
@@ -8,13 +9,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Calendar, Plus, Clock, Trash2, ListMusic } from 'lucide-react';
 
-declare function route(name: string, params?: any): string;
+
 
 export default function StationSchedules({ station }: { station: any }) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: dashboard().url },
-        { title: 'Manage Stations', href: route('station.manage') },
-        { title: station.name, href: route('station.show', station.id) },
+        { title: 'Manage Stations', href: '/stations' },
+        { title: station.name, href: `/station/${station.id}` },
         { title: 'Scheduling', href: '#' },
     ];
 
@@ -41,8 +42,8 @@ export default function StationSchedules({ station }: { station: any }) {
     const fetchData = async () => {
         try {
             const [schedRes, playRes] = await Promise.all([
-                fetch(route('api.stations.schedules.index', station.id)),
-                fetch(route('api.stations.playlists.index', station.id))
+                fetch(`/api/stations/${station.id}/schedules`),
+                fetch(`/api/stations/${station.id}/playlists`)
             ]);
 
             if (schedRes.ok) setSchedules(await schedRes.json());
@@ -59,7 +60,7 @@ export default function StationSchedules({ station }: { station: any }) {
         
         try {
             // First check for conflicts
-            const conflictRes = await fetch(route('api.stations.schedules.conflicts', station.id), {
+            const conflictRes = await fetch(`/api/stations/${station.id}/schedules/conflicts`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -83,7 +84,7 @@ export default function StationSchedules({ station }: { station: any }) {
                 playlists: newSchedule.playlist_id ? [{ id: newSchedule.playlist_id, weight: 1 }] : []
             };
 
-            const res = await fetch(route('api.stations.schedules.store', station.id), {
+            const res = await fetch(`/api/stations/${station.id}/schedules`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -102,10 +103,10 @@ export default function StationSchedules({ station }: { station: any }) {
     };
 
     const handleDeleteSchedule = async (scheduleId: string) => {
-        if (!confirm('Are you sure you want to delete this schedule?')) return;
+        if (!(await confirmAction("Confirm Action", 'Are you sure you want to delete this schedule?'))) return;
 
         try {
-            const res = await fetch(route('api.stations.schedules.destroy', { station: station.id, schedule: scheduleId }), {
+            const res = await fetch(`/api/stations/${station.id}/schedules/${scheduleId}`, {
                 method: 'DELETE',
                 headers: {
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',

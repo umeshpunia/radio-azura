@@ -12,7 +12,7 @@ import { toast } from 'sonner';
 export default function PlaylistShow({ station, playlist_id }: { station: any; playlist_id: string }) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: dashboard()?.url || '#' },
-        { title: 'Playlists', href: route('station.playlists', station.id) },
+        { title: 'Playlists', href: `/station/${station.id}/playlists` },
         { title: 'Manage Playlist', href: '#' },
     ];
 
@@ -285,4 +285,3 @@ export default function PlaylistShow({ station, playlist_id }: { station: any; p
     );
 }
 
-declare function route(name: string, params?: any): string;

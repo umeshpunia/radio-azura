@@ -6,16 +6,14 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ListMusic, Plus, Settings2, Trash2, GripVertical, AlertCircle } from 'lucide-react';
-
-// Add global route declaration for Ziggy
-declare function route(name: string, params?: any): string;
+import { ListMusic, Plus, Settings2, Trash2, GripVertical, AlertCircle, ShieldCheck } from 'lucide-react';import { Badge } from '@/components/ui/badge';
+import { confirmAction } from '@/lib/alerts';
 
 export default function StationPlaylists({ station }: { station: any }) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: dashboard().url },
-        { title: 'Manage Stations', href: route('station.manage') },
-        { title: station.name, href: route('station.show', station.id) },
+        { title: 'Manage Stations', href: '/stations' },
+        { title: station.name, href: `/station/${station.id}` },
         { title: 'Playlists', href: '#' },
     ];
 
@@ -23,6 +21,7 @@ export default function StationPlaylists({ station }: { station: any }) {
     const [isLoading, setIsLoading] = useState(true);
     const [newPlaylistName, setNewPlaylistName] = useState('');
     const [newPlaylistType, setNewPlaylistType] = useState('default');
+    const [newPlaylistIsFallback, setNewPlaylistIsFallback] = useState(false);
 
     useEffect(() => {
         fetchPlaylists();
@@ -30,7 +29,7 @@ export default function StationPlaylists({ station }: { station: any }) {
 
     const fetchPlaylists = async () => {
         try {
-            const res = await fetch(route('api.stations.playlists.index', station.id));
+            const res = await fetch(`/api/stations/${station.id}/playlists`);
             if (!res.ok) throw new Error('Failed to fetch playlists');
             const data = await res.json();
             setPlaylists(data);
@@ -44,7 +43,7 @@ export default function StationPlaylists({ station }: { station: any }) {
     const handleCreatePlaylist = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
-            const res = await fetch(route('api.stations.playlists.store', station.id), {
+            const res = await fetch(`/api/stations/${station.id}/playlists`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -54,12 +53,14 @@ export default function StationPlaylists({ station }: { station: any }) {
                     name: newPlaylistName,
                     type: newPlaylistType,
                     is_enabled: true,
+                    is_fallback: newPlaylistIsFallback,
                     weight: 3,
                 }),
             });
 
             if (res.ok) {
                 setNewPlaylistName('');
+                setNewPlaylistIsFallback(false);
                 fetchPlaylists();
             }
         } catch (error) {
@@ -68,10 +69,10 @@ export default function StationPlaylists({ station }: { station: any }) {
     };
 
     const handleDeletePlaylist = async (playlistId: string) => {
-        if (!confirm('Are you sure you want to delete this playlist? This will not delete the media files.')) return;
+        if (!(await confirmAction('Delete Playlist?', 'Are you sure you want to delete this playlist? This will not delete the media files.'))) return;
 
         try {
-            const res = await fetch(route('api.stations.playlists.destroy', { station: station.id, playlist: playlistId }), {
+            const res = await fetch(`/api/stations/${station.id}/playlists/${playlistId}`, {
                 method: 'DELETE',
                 headers: {
                     'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
@@ -81,6 +82,25 @@ export default function StationPlaylists({ station }: { station: any }) {
             if (res.ok) fetchPlaylists();
         } catch (error) {
             console.error('Failed to delete playlist', error);
+        }
+    };
+
+    const handleSetFallback = async (playlist: any) => {
+        try {
+            const res = await fetch(`/api/stations/${station.id}/playlists/${playlist.id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                },
+                body: JSON.stringify({
+                    is_fallback: true,
+                }),
+            });
+
+            if (res.ok) fetchPlaylists();
+        } catch (error) {
+            console.error('Failed to set fallback', error);
         }
     };
 
@@ -127,6 +147,16 @@ export default function StationPlaylists({ station }: { station: any }) {
                                     <option value="custom">Custom Logic</option>
                                 </select>
                             </div>
+                            <div className="flex items-center space-x-2 pt-2">
+                                <input
+                                    type="checkbox"
+                                    id="is_fallback"
+                                    checked={newPlaylistIsFallback}
+                                    onChange={(e) => setNewPlaylistIsFallback(e.target.checked)}
+                                    className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600 dark:border-gray-600 dark:bg-neutral-800"
+                                />
+                                <Label htmlFor="is_fallback" className="text-sm cursor-pointer">Set as Fallback Playlist</Label>
+                            </div>
                             <Button type="submit" className="w-full" disabled={isLoading || !newPlaylistName}>
                                 Create Playlist
                             </Button>
@@ -158,6 +188,11 @@ export default function StationPlaylists({ station }: { station: any }) {
                                                 <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${playlist.is_enabled ? 'bg-green-100 text-green-700 dark:bg-green-500/10 dark:text-green-400' : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400'}`}>
                                                     {playlist.is_enabled ? 'Active' : 'Disabled'}
                                                 </span>
+                                                {playlist.is_fallback && (
+                                                    <span className="inline-flex items-center rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-medium text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-400">
+                                                        <ShieldCheck className="mr-1 h-3 w-3" /> Fallback
+                                                    </span>
+                                                )}
                                             </div>
                                             <div className="mt-1 flex items-center gap-4 flex-wrap text-sm text-neutral-500">
                                                 <span className="capitalize">{playlist.type} Rotation</span>
@@ -170,6 +205,11 @@ export default function StationPlaylists({ station }: { station: any }) {
                                     </div>
                                     
                                     <div className="flex items-center gap-2 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                                        {!playlist.is_fallback && (
+                                            <Button variant="outline" size="sm" onClick={() => handleSetFallback(playlist)}>
+                                                <ShieldCheck className="mr-2 h-4 w-4 text-indigo-500" /> Set Fallback
+                                            </Button>
+                                        )}
                                         <Button variant="outline" size="sm">
                                             <Settings2 className="mr-2 h-4 w-4" /> Manage
                                         </Button>

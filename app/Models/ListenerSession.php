@@ -16,16 +16,15 @@ class ListenerSession extends Model
         'mount_point_id',
         'ip_address',
         'user_agent',
-        'connected_at',
-        'disconnected_at',
-        'bytes_transferred',
-        'country_code',
+        'started_at',
+        'ended_at',
+        'duration_seconds',
     ];
 
     protected $casts = [
-        'connected_at' => 'datetime',
-        'disconnected_at' => 'datetime',
-        'bytes_transferred' => 'integer',
+        'started_at' => 'datetime',
+        'ended_at' => 'datetime',
+        'duration_seconds' => 'integer',
     ];
 
     public function station(): BelongsTo
@@ -40,7 +39,7 @@ class ListenerSession extends Model
 
     public function scopeActive(Builder $query): Builder
     {
-        return $query->whereNull('disconnected_at');
+        return $query->whereNull('ended_at');
     }
 
     public function scopeForStation(Builder $query, string $stationId): Builder

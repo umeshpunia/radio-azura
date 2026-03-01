@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Station;
+use Illuminate\Support\Str;
 
 class StationController extends Controller
 {
@@ -45,7 +46,10 @@ class StationController extends Controller
      */
     public function index()
     {
-        $stations = Station::where('user_id', auth()->id())->get();
+        $user = auth()->user();
+        // Team members see their admin's stations; admins see their own
+        $ownerId = $user->admin_id ?? $user->id;
+        $stations = Station::where('user_id', $ownerId)->with('mountPoints')->get();
         return inertia('Station/Index', [
             'stations' => $stations,
             'timezones' => $this->getTimezones()
@@ -72,14 +76,25 @@ class StationController extends Controller
             'user_id' => auth()->id(),
         ]);
 
-        // Assign a random available mount point
-        $mountPoint = \App\Models\MountPoint::where('status', 'available')->inRandomOrder()->first();
-        if ($mountPoint) {
-            $mountPoint->update([
-                'status' => 'assigned',
-                'station_id' => $station->id,
-            ]);
-        }
+        // Generate unique 5-character alphanumeric mount point path
+        do {
+            $mountPath = '/' . strtolower(\Illuminate\Support\Str::random(5));
+        } while (\App\Models\MountPoint::where('path', $mountPath)->exists());
+
+        // Auto-generate source password for broadcasting software
+        $sourcePassword = \Illuminate\Support\Str::random(16);
+
+        // Create the mount point with connection credentials
+        $station->mountPoints()->create([
+            'path' => $mountPath,
+            'status' => 'assigned',
+            'format' => 'mp3',
+            'bitrate' => 128,
+            'is_default' => true,
+            'max_listeners' => 100,
+            'source_password' => $sourcePassword,
+            'is_active' => true,
+        ]);
 
         return redirect()->route('station.manage')->with('success', 'Station created.');
     }
@@ -89,20 +104,21 @@ class StationController extends Controller
      */
     public function show(Station $station)
     {
-        if ($station->user_id !== auth()->id()) abort(403);
+        $user = auth()->user();
+        $ownerId = $user->admin_id ?? $user->id;
+        if ($station->user_id !== $ownerId) abort(403);
         
         $listenerCount = \App\Models\ListenerSession::where('station_id', $station->id)
             ->whereNull('ended_at')
-            ->where('updated_at', '>=', now()->subSeconds(30))
             ->count();
 
-        // Ensure mount_point is eager loaded
-        $station->load('mountPoint');
+        // Load mount points for connection credentials
+        $station->load('mountPoints');
         
         return inertia('Station/Show', [
             'station' => $station,
             'timezones' => $this->getTimezones(),
-            'initial_listeners' => $listenerCount
+            'initial_listeners' => $listenerCount,
         ]);
     }
 
@@ -111,16 +127,26 @@ class StationController extends Controller
      */
     public function update(Request $request, Station $station)
     {
-        if ($station->user_id !== auth()->id()) abort(403);
+        $user = auth()->user();
+        $ownerId = $user->admin_id ?? $user->id;
+        if ($station->user_id !== $ownerId) abort(403);
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'timezone' => 'required|string',
+            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp,svg|max:2048',
         ]);
 
         // Capture config snapshot before applying changes (Phase 6.8)
         \App\Models\StationConfigSnapshot::capture($station, 'Settings updated');
+
+        if ($request->hasFile('logo')) {
+            if ($station->logo_path) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($station->logo_path);
+            }
+            $validated['logo_path'] = $request->file('logo')->store('stations/logos', 'public');
+        }
 
         $station->update($validated);
 
@@ -132,7 +158,9 @@ class StationController extends Controller
      */
     public function destroy(Station $station)
     {
-        if ($station->user_id !== auth()->id()) abort(403);
+        $user = auth()->user();
+        $ownerId = $user->admin_id ?? $user->id;
+        if ($station->user_id !== $ownerId) abort(403);
         
         $station->delete();
         return redirect()->route('station.manage')->with('success', 'Station deleted.');

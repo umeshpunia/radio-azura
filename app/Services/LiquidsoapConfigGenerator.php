@@ -21,7 +21,9 @@ class LiquidsoapConfigGenerator
         $icecastPort = env('ICECAST_PORT', 8000);
         $icecastPassword = $station->source_password ?? env('ICECAST_SOURCE_PASSWORD', 'hackme');
 
-        $fallbackAudio = 'single("/var/azuracast/stations/error.mp3")';
+        $fallbackAudioPath = storage_path('app/public/default-fallback.wav');
+        $fallbackAudioPath = str_replace('\\', '/', $fallbackAudioPath); // Liquidsoap prefers forward slashes
+        $fallbackAudio = 'single("' . $fallbackAudioPath . '")';
 
         // Audio processing directives
         $audioProcessing = $this->buildAudioProcessing($station);

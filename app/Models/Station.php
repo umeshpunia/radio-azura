@@ -38,6 +38,9 @@ class Station extends Model
         'allowed_source_ips',
         'geo_block_countries',
         'stream_key_rotated_at',
+        'enable_on_demand',
+        'notify_on_song_change',
+        'notification_emails',
     ];
 
     protected $casts = [
@@ -45,6 +48,7 @@ class Station extends Model
         'theme_colors' => 'array',
         'is_public' => 'boolean',
         'is_active' => 'boolean',
+        'enable_on_demand' => 'boolean',
         'crossfade_enabled' => 'boolean',
         'crossfade_duration' => 'float',
         'normalization_enabled' => 'boolean',
@@ -52,11 +56,18 @@ class Station extends Model
         'allowed_source_ips' => 'array',
         'geo_block_countries' => 'array',
         'stream_key_rotated_at' => 'datetime',
+        'notify_on_song_change' => 'boolean',
+        'notification_emails' => 'array',
     ];
 
     public function playlists()
     {
         return $this->hasMany(Playlist::class);
+    }
+
+    public function externalApis()
+    {
+        return $this->hasMany(StationExternalApi::class);
     }
 
     public function schedules()
@@ -92,6 +103,11 @@ class Station extends Model
     public function programs()
     {
         return $this->hasMany(Program::class);
+    }
+
+    public function podcasts()
+    {
+        return $this->hasMany(Podcast::class);
     }
 
     /**

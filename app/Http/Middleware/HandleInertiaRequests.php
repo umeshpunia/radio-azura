@@ -35,15 +35,27 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+        $masqueradingAs = null;
+        $originalAdmin = null;
+
+        if ($request->session()->has('masquerade_original_id') && $user) {
+            $masqueradingAs = $user->name . ' (' . $user->email . ')';
+            $originalAdmin = $request->session()->get('masquerade_original_id');
+        }
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'csrf_token' => csrf_token(),
             'auth' => [
-                'user' => $request->user() ? [
-                    ...$request->user()->toArray(),
-                    'roles' => $request->user()->getRoleNames(),
-                    'permissions' => $request->user()->getAllPermissions()->pluck('name'),
+                'user' => $user ? [
+                    ...$user->toArray(),
+                    'roles' => $user->getRoleNames(),
+                    'permissions' => $user->getAllPermissions()->pluck('name'),
                 ] : null,
+                'masquerading_as' => $masqueradingAs,
+                'original_admin' => $originalAdmin,
             ],
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),

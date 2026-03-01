@@ -151,7 +151,7 @@
 
             {{-- Header --}}
             <div class="email-header">
-                <div class="logo-icon">📻</div>
+                <img src="{{ asset('logo.png') }}" alt="{{ $appName }}" style="width: 56px; height: 56px; border-radius: 14px; margin-bottom: 20px; object-fit: contain;" />
                 <h1>Welcome to {{ $appName }}</h1>
                 <p>Your broadcasting account is ready to go</p>
             </div>

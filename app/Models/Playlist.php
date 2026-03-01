@@ -17,11 +17,13 @@ class Playlist extends Model
         'name',
         'type',
         'is_enabled',
+        'is_fallback',
         'weight',
     ];
 
     protected $casts = [
         'is_enabled' => 'boolean',
+        'is_fallback' => 'boolean',
         'weight' => 'integer',
     ];
 

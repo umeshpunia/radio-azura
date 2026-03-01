@@ -1,3 +1,4 @@
+import { confirmAction } from '@/lib/alerts';
 import { Head, Link, useForm, usePage, router } from '@inertiajs/react';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
@@ -101,21 +102,21 @@ export default function UserIndex({ users, canCreateAdmin }: { users: any, canCr
         });
     };
 
-    const handleDelete = (user: any) => {
-        if (confirm(`Are you sure you want to delete ${user.name}? This action cannot be undone.`)) {
+    const handleDelete = async (user: any) => {
+        if (await confirmAction("Confirm Action", `Are you sure you want to delete ${user.name}? This action cannot be undone.`)) {
             const url = canCreateAdmin ? `/admin/users/${user.id}` : `/station/team/${user.id}`;
             router.delete(url);
         }
     };
 
-    const handleResetPassword = (user: any) => {
-        if (confirm(`Send password reset link to ${user.email}?`)) {
+    const handleResetPassword = async (user: any) => {
+        if (await confirmAction("Confirm Action", `Send password reset link to ${user.email}?`)) {
             router.post(`/admin/users/${user.id}/reset-password`);
         }
     };
 
-    const handleBlock = (user: any) => {
-        if (confirm(`Are you sure you want to BLOCK ${user.name}? This will also block their entire team and disable their stations. This action includes an email notification about the 30-day deletion policy.`)) {
+    const handleBlock = async (user: any) => {
+        if (await confirmAction("Confirm Action", `Are you sure you want to BLOCK ${user.name}? This will also block their entire team and disable their stations. This action includes an email notification about the 30-day deletion policy.`)) {
             router.post(`/admin/users/${user.id}/block`);
         }
     };
@@ -454,15 +455,14 @@ export default function UserIndex({ users, canCreateAdmin }: { users: any, canCr
                                 <tr className="border-b bg-neutral-50/50 hover:bg-neutral-50/50 dark:bg-neutral-800/50">
                                     <th className="h-10 px-4 text-left font-medium text-neutral-500">Name</th>
                                     <th className="h-10 px-4 text-left font-medium text-neutral-500">Email</th>
-                                    {canCreateAdmin ? (
+                                    <th className="h-10 px-4 text-left font-medium text-neutral-500">Role & Perms</th>
+                                    {canCreateAdmin && (
                                         <>
                                             <th className="h-10 px-4 text-left font-medium text-neutral-500">Radio Name</th>
                                             <th className="h-10 px-4 text-left font-medium text-neutral-500">Team</th>
                                             <th className="h-10 px-4 text-left font-medium text-neutral-500">Storage</th>
                                             <th className="h-10 px-4 text-left font-medium text-neutral-500">Expiry</th>
                                         </>
-                                    ) : (
-                                        <th className="h-10 px-4 text-left font-medium text-neutral-500">Role</th>
                                     )}
                                     <th className="h-10 px-4 text-left font-medium text-neutral-500">Status</th>
                                     <th className="h-10 px-4 text-left font-medium text-neutral-500">Joined</th>
@@ -490,7 +490,37 @@ export default function UserIndex({ users, canCreateAdmin }: { users: any, canCr
                                             <td className="p-4 align-middle text-neutral-500">
                                                 {user.email}
                                             </td>
-                                            {canCreateAdmin ? (
+                                            <td className="p-4 align-middle">
+                                                <div className="flex flex-col gap-1.5 items-start">
+                                                    {user.roles && user.roles.length > 0 ? (
+                                                        <>
+                                                            <div className="flex gap-1.5">
+                                                                {user.roles.map((r: any) => (
+                                                                    <span key={r.id} className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
+                                                                        {r.name === 'Super Admin' && <ShieldAlert className="mr-1 h-3 w-3" />}
+                                                                        {r.name === 'Admin' && <ShieldCheck className="mr-1 h-3 w-3" />}
+                                                                        {r.name}
+                                                                    </span>
+                                                                ))}
+                                                            </div>
+                                                            {user.roles[0]?.permissions && user.roles[0].permissions.length > 0 && (
+                                                                <div className="flex flex-wrap gap-1 mt-1 max-w-[200px]">
+                                                                    {user.roles[0].permissions.map((p: any) => (
+                                                                        <span key={p.id} className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400 border border-neutral-200 dark:border-neutral-700">
+                                                                            {p.name.replace(/_/g, ' ')}
+                                                                        </span>
+                                                                    ))}
+                                                                </div>
+                                                            )}
+                                                        </>
+                                                    ) : (
+                                                        <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-400">
+                                                            User
+                                                        </span>
+                                                    )}
+                                                </div>
+                                            </td>
+                                            {canCreateAdmin && (
                                                 <>
                                                     <td className="p-4 align-middle text-indigo-600 font-medium whitespace-nowrap">
                                                         {user.stations && user.stations.length > 0 ? user.stations[0].name : '—'}
@@ -514,24 +544,6 @@ export default function UserIndex({ users, canCreateAdmin }: { users: any, canCr
                                                         {user.admin_quota?.expires_at ? new Date(user.admin_quota.expires_at).toLocaleDateString() : 'Never'}
                                                     </td>
                                                 </>
-                                            ) : (
-                                                <td className="p-4 align-middle">
-                                                    <div className="flex items-center gap-2">
-                                                        {user.roles && user.roles.length > 0 ? (
-                                                            user.roles.map((r: any) => (
-                                                                <span key={r.id} className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300">
-                                                                    {r.name === 'Super Admin' && <ShieldAlert className="mr-1 h-3 w-3" />}
-                                                                    {r.name === 'Admin' && <ShieldCheck className="mr-1 h-3 w-3" />}
-                                                                    {r.name}
-                                                                </span>
-                                                            ))
-                                                        ) : (
-                                                            <span className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-400">
-                                                                User
-                                                            </span>
-                                                        )}
-                                                    </div>
-                                                </td>
                                             )}
                                             <td className="p-4 align-middle">
                                                 {user.is_active ? (

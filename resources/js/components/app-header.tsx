@@ -69,8 +69,22 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
     const { auth } = page.props;
     const getInitials = useInitials();
     const { isCurrentUrl, whenCurrentUrl } = useCurrentUrl();
+    const masquerading = (auth as any).masquerading_as ?? null;
+    const originalAdmin = (auth as any).original_admin ?? null;
     return (
         <>
+            {/* Masquerade Banner */}
+            {masquerading && (
+                <div className="bg-amber-500/90 text-black px-4 py-2 text-center text-sm font-medium flex items-center justify-center gap-3 backdrop-blur-sm">
+                    <span>⚠️ You are impersonating <strong>{masquerading}</strong></span>
+                    <form method="POST" action="/api/admin/masquerade/stop" className="inline">
+                        <input type="hidden" name="_token" value={(page.props as any).csrf_token || ''} />
+                        <button type="submit" className="inline-flex items-center gap-1 px-3 py-1 rounded-md bg-black/20 hover:bg-black/30 text-black font-semibold text-xs transition-colors">
+                            Stop Impersonating
+                        </button>
+                    </form>
+                </div>
+            )}
             <div className="border-b border-sidebar-border/50 glass-subtle">
                 <div className="mx-auto flex h-16 items-center px-4 md:max-w-7xl">
                     {/* Mobile Menu */}

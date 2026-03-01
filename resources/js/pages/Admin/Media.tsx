@@ -1,3 +1,4 @@
+import { confirmAction } from '@/lib/alerts';
 import { Head } from '@inertiajs/react';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import AppLayout from '@/layouts/app-layout';
@@ -125,7 +126,7 @@ export default function AdminMedia({ media, playlists }: { media: any; playlists
 
     const handleBulkDelete = async () => {
         if (selectedIds.size === 0) return;
-        if (!confirm(`Delete ${selectedIds.size} track(s)?`)) return;
+        if (!(await confirmAction("Confirm Action", `Delete ${selectedIds.size} track(s)?`))) return;
         for (const id of selectedIds) {
             try { await axios.delete(`/admin/media/${id}`); } catch {}
         }
@@ -189,7 +190,7 @@ export default function AdminMedia({ media, playlists }: { media: any; playlists
 
     // ─── Actions ───
     const handleDelete = async (id: string) => {
-        if (!confirm('Delete this track?')) return;
+        if (!(await confirmAction("Confirm Action", 'Delete this track?'))) return;
         try { await axios.delete(`/admin/media/${id}`); setMediaList(prev => prev.filter(i => i.id !== id)); } catch { alert('Failed.'); }
     };
 

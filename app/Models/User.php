@@ -8,12 +8,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
-use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable, TwoFactorAuthenticatable, HasUuids, HasRoles;
+    use HasFactory, Notifiable, TwoFactorAuthenticatable, HasUuids;
 
     /**
      * The attributes that are mass assignable.
@@ -26,6 +25,7 @@ class User extends Authenticatable
         'password',
         'admin_id',
         'is_active',
+        'role_id',
     ];
 
     /**
@@ -59,6 +59,40 @@ class User extends Authenticatable
         return $this->hasOne(AdminQuota::class);
     }
 
+    public function role()
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    public function hasRole($roleName)
+    {
+        return $this->role && $this->role->name === $roleName;
+    }
+
+    public function assignRole($roleName)
+    {
+        $role = Role::where('name', $roleName)->first();
+        if ($role) {
+            $this->role_id = $role->id;
+            $this->save();
+        }
+        return $this;
+    }
+
+    public function hasPermissionTo($permission)
+    {
+        // Super Admins inherently have all permissions
+        if ($this->hasRole('Super Admin')) {
+            return true;
+        }
+
+        if (!$this->role) {
+            return false;
+        }
+
+        return $this->role->permissions->contains('name', $permission);
+    }
+
     public function stations()
     {
         return $this->hasMany(Station::class);
@@ -67,5 +101,10 @@ class User extends Authenticatable
     public function teamMembers()
     {
         return $this->hasMany(User::class, 'admin_id');
+    }
+
+    public function webauthnCredentials()
+    {
+        return $this->hasMany(WebAuthnCredential::class);
     }
 }

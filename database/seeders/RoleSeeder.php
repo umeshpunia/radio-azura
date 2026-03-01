@@ -12,8 +12,6 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        // Reset cached roles and permissions
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
 
         // Create Roles
         $superAdmin = \App\Models\Role::firstOrCreate(['name' => 'Super Admin']);
@@ -21,6 +19,41 @@ class RoleSeeder extends Seeder
         $teamMember = \App\Models\Role::firstOrCreate(['name' => 'Team Member']);
         $dj = \App\Models\Role::firstOrCreate(['name' => 'DJ']);
 
-        // (Permissions can be seeded here later)
+        // Create Permissions
+        $permissions = [
+            'manage_system',     // Super Admin only
+            'manage_stations',   // Admin
+            'manage_team',       // Admin
+            'manage_media',      // Admin, Team Member
+            'manage_playlists',  // Admin, Team Member
+            'view_analytics',    // Admin, Team Member
+            'broadcast_live',    // Admin, DJ
+        ];
+
+        foreach ($permissions as $permission) {
+            \App\Models\Permission::firstOrCreate(['name' => $permission]);
+        }
+
+        // Assign Permissions to Roles
+        $superAdmin->permissions()->sync(\App\Models\Permission::whereIn('name', $permissions)->pluck('id'));
+        
+        $admin->permissions()->sync(\App\Models\Permission::whereIn('name', [
+            'manage_stations',
+            'manage_team',
+            'manage_media',
+            'manage_playlists',
+            'view_analytics',
+            'broadcast_live',
+        ])->pluck('id'));
+
+        $teamMember->permissions()->sync(\App\Models\Permission::whereIn('name', [
+            'manage_media',
+            'manage_playlists',
+            'view_analytics',
+        ])->pluck('id'));
+
+        $dj->permissions()->sync(\App\Models\Permission::whereIn('name', [
+            'broadcast_live',
+        ])->pluck('id'));
     }
 }
