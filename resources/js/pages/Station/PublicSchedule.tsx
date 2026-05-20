@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
 import { Head, usePage } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import { GlassCard } from '@/components/ui/glass-card';
-import { Calendar, Radio, Mic } from 'lucide-react';
 import axios from 'axios';
+import { Calendar, Radio, Mic } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { GlassCard } from '@/components/ui/glass-card';
+import AppLayout from '@/layouts/app-layout';
 
 interface ScheduleEntry { id: string; type: 'playlist' | 'dj'; title: string; day_of_week: number; start_time: string; end_time: string; color: string; }
 

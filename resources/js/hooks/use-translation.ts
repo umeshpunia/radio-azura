@@ -1,17 +1,17 @@
 import { useState, useCallback } from 'react';
 
 // Import all language files
-import en from '@/lang/en.json';
-import fr from '@/lang/fr.json';
 import de from '@/lang/de.json';
+import en from '@/lang/en.json';
 import es from '@/lang/es.json';
+import fr from '@/lang/fr.json';
 import it from '@/lang/it.json';
-import pt from '@/lang/pt.json';
-import nl from '@/lang/nl.json';
-import ru from '@/lang/ru.json';
 import ja from '@/lang/ja.json';
-import zh from '@/lang/zh.json';
 import ko from '@/lang/ko.json';
+import nl from '@/lang/nl.json';
+import pt from '@/lang/pt.json';
+import ru from '@/lang/ru.json';
+import zh from '@/lang/zh.json';
 
 const translations: Record<string, Record<string, string>> = { en, fr, de, es, it, pt, nl, ru, ja, zh, ko };
 

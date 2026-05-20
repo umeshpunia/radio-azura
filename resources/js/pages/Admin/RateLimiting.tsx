@@ -1,12 +1,12 @@
-import { useState, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
+import axios from 'axios';
+import { Shield, Save } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import { GlassCard } from '@/components/ui/glass-card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { GlassCard } from '@/components/ui/glass-card';
-import { Shield, Save } from 'lucide-react';
-import axios from 'axios';
+import AppLayout from '@/layouts/app-layout';
 
 interface KeyLimit { id: string; name: string; key_prefix: string; per_minute: number; per_hour: number; per_day: number; }
 

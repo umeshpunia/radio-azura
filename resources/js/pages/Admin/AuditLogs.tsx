@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import { GlassCard } from '@/components/ui/glass-card';
-import { Button } from '@/components/ui/button';
-import { ClipboardList, Search, Filter } from 'lucide-react';
-import { Input } from '@/components/ui/input';
 import axios from 'axios';
+import { ClipboardList, Search, Filter } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { GlassCard } from '@/components/ui/glass-card';
+import { Input } from '@/components/ui/input';
+import AppLayout from '@/layouts/app-layout';
 
 interface LogEntry { id: number; user_id: string; user?: { name: string; email: string }; action: string; entity_type: string; entity_id: string; changes: any; created_at: string; }
 

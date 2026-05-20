@@ -1,11 +1,11 @@
-import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
-import type { BreadcrumbItem } from '@/types';
+import { usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
+import { useEffect } from 'react';
+import { toast } from 'sonner';
 import { GlobalAudioPlayer } from '@/components/global-audio-player';
 import { Toaster } from '@/components/ui/sonner';
-import { toast } from 'sonner';
-import { usePage } from '@inertiajs/react';
-import { useEffect } from 'react';
+import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
+import type { BreadcrumbItem } from '@/types';
 
 interface AppLayoutProps {
     children: ReactNode;

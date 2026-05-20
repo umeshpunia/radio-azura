@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
 import { GlassCard } from '@/components/ui/glass-card';
 import { Globe, MapPin, BarChart3 } from 'lucide-react';
 import axios from 'axios';
@@ -11,7 +10,8 @@ import L from 'leaflet';
 // Fix typical Leaflet icon issue in React
 import icon from 'leaflet/dist/images/marker-icon.png';
 import iconShadow from 'leaflet/dist/images/marker-shadow.png';
-let DefaultIcon = L.icon({
+import AppLayout from '@/layouts/app-layout';
+const DefaultIcon = L.icon({
     iconUrl: icon,
     shadowUrl: iconShadow,
     iconSize: [25, 41],

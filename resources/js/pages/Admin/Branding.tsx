@@ -1,12 +1,12 @@
-import { useState, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
+import axios from 'axios';
+import { Paintbrush, Upload, Save } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import { GlassCard } from '@/components/ui/glass-card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { GlassCard } from '@/components/ui/glass-card';
-import { Paintbrush, Upload, Save } from 'lucide-react';
-import axios from 'axios';
+import AppLayout from '@/layouts/app-layout';
 
 export default function Branding() {
     const [settings, setSettings] = useState({ custom_css: '', custom_js: '', primary_color: '#6366f1', secondary_color: '#8b5cf6', white_label: false, site_name: 'Radio Azura' });

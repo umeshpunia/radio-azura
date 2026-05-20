@@ -1,12 +1,12 @@
-import { confirmAction } from '@/lib/alerts';
-import React, { useState, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
+import axios from 'axios';
+import { Plus, Trash2, Send, Edit, Globe } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { GlassCard } from '@/components/ui/glass-card';
-import { Plus, Trash2, Send, Edit, Globe } from 'lucide-react';
-import axios from 'axios';
-import { toast } from 'sonner';
+import AppLayout from '@/layouts/app-layout';
+import { confirmAction } from '@/lib/alerts';
 
 interface WebhooksProps {
     station: any;

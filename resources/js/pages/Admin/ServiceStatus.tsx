@@ -1,8 +1,8 @@
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import type { BreadcrumbItem } from '@/types';
-import { dashboard } from '@/routes';
 import { Activity, Database, HardDrive, Cpu, Radio } from 'lucide-react';
+import AppLayout from '@/layouts/app-layout';
+import { dashboard } from '@/routes';
+import type { BreadcrumbItem } from '@/types';
 
 export default function ServiceStatus({ statusData }: { statusData?: any }) {
     const breadcrumbs: BreadcrumbItem[] = [

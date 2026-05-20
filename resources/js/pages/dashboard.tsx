@@ -1,7 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
+import { Activity, Radio, Music, Users, Headphones, Signal, Clock, Server, ArrowRight } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem } from '@/types';
-import { Activity, Radio, Music, Users, Headphones, Signal, Clock, Server, ArrowRight } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },

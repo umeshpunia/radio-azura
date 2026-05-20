@@ -1,9 +1,9 @@
-import { useState, useRef, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
+import { Mic, MicOff, Radio, Wifi, WifiOff, Volume2, VolumeX } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { GlassCard } from '@/components/ui/glass-card';
-import { Mic, MicOff, Radio, Wifi, WifiOff, Volume2, VolumeX } from 'lucide-react';
+import AppLayout from '@/layouts/app-layout';
 
 export default function WebDj({ station }: { station: any }) {
     const [isConnected, setIsConnected] = useState(false);

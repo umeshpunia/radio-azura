@@ -1,12 +1,12 @@
-import { confirmAction } from '@/lib/alerts';
-import { useState, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
+import axios from 'axios';
+import { HardDrive, Download, Trash2, Disc, Settings2 } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { GlassCard } from '@/components/ui/glass-card';
 import { Label } from '@/components/ui/label';
-import { HardDrive, Download, Trash2, Disc, Settings2 } from 'lucide-react';
-import axios from 'axios';
+import AppLayout from '@/layouts/app-layout';
+import { confirmAction } from '@/lib/alerts';
 
 interface Recording {
     id: string; filename: string; format: string; formatted_size: string; formatted_duration: string;

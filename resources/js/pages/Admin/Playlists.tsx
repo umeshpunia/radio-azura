@@ -1,15 +1,15 @@
-import { confirmAction } from '@/lib/alerts';
 import { Head, useForm, router } from '@inertiajs/react';
+import { ListMusic, Plus, Trash2, Calendar, Clock, Radio, Info, Music } from 'lucide-react';
 import { useState } from 'react';
-import AppLayout from '@/layouts/app-layout';
-import type { BreadcrumbItem } from '@/types';
-import { dashboard } from '@/routes';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Checkbox } from '@/components/ui/checkbox';
-import { ListMusic, Plus, Trash2, Calendar, Clock, Radio, Info, Music } from 'lucide-react';
+import AppLayout from '@/layouts/app-layout';
+import { confirmAction } from '@/lib/alerts';
+import { dashboard } from '@/routes';
+import type { BreadcrumbItem } from '@/types';
 
 export default function AdminPlaylists({ playlists, stations }: { playlists: any; stations: any[] }) {
     const breadcrumbs: BreadcrumbItem[] = [

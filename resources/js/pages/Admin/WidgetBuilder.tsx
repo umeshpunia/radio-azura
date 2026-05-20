@@ -1,11 +1,11 @@
-import { useState } from 'react';
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
+import { Code, Copy, Check, Palette } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { GlassCard } from '@/components/ui/glass-card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { GlassCard } from '@/components/ui/glass-card';
-import { Code, Copy, Check, Palette } from 'lucide-react';
+import AppLayout from '@/layouts/app-layout';
 
 export default function WidgetBuilder() {
     const [config, setConfig] = useState({ station_id: '', theme: 'dark', width: '300', height: '150', show_artwork: true, show_volume: true, autoplay: false, primary_color: '#6366f1' });

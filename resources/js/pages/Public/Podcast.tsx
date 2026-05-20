@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
 import { Head, Link } from '@inertiajs/react';
 import { Podcast as PodcastIcon, Play, Pause, Clock, Calendar, Rss, ExternalLink } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 
 interface Episode {

@@ -1,14 +1,14 @@
 import { Head, useForm } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import type { BreadcrumbItem } from '@/types';
-import { dashboard } from '@/routes';
-import { manage, integrations as integrationsRoute } from '@/routes/station';
-import { GlassCard } from '@/components/ui/glass-card';
+import { RadioReceiver, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { GlassCard } from '@/components/ui/glass-card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { RadioReceiver, AlertCircle } from 'lucide-react';
+import AppLayout from '@/layouts/app-layout';
+import { dashboard } from '@/routes';
+import { manage, integrations as integrationsRoute } from '@/routes/station';
+import type { BreadcrumbItem } from '@/types';
 
 export default function Integrations({ station }: { station: any }) {
     const breadcrumbs: BreadcrumbItem[] = [

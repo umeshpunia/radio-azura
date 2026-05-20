@@ -107,4 +107,18 @@ class User extends Authenticatable
     {
         return $this->hasMany(WebAuthnCredential::class);
     }
+
+    public function getRoleNames()
+    {
+        return collect($this->role ? [$this->role->name] : []);
+    }
+
+    public function getAllPermissions()
+    {
+        if ($this->hasRole('Super Admin')) {
+            return \App\Models\Permission::all();
+        }
+
+        return $this->role ? $this->role->permissions : collect();
+    }
 }

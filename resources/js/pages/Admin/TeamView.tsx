@@ -1,10 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import type { BreadcrumbItem } from '@/types';
-import { dashboard } from '@/routes';
-import { Button } from '@/components/ui/button';
-import { Users, ArrowLeft, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import { Users, ArrowLeft, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import AppLayout from '@/layouts/app-layout';
+import { dashboard } from '@/routes';
+import type { BreadcrumbItem } from '@/types';
 
 export default function TeamView({ admin, users }: { admin: any, users: any }) {
     const breadcrumbs: BreadcrumbItem[] = [
