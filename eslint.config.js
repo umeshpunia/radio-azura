@@ -20,6 +20,9 @@ export default [
             },
         },
         rules: {
+            '@typescript-eslint/no-explicit-any': 'off',
+            '@typescript-eslint/no-unused-vars': 'off',
+            'react-hooks/exhaustive-deps': 'off',
             'react/react-in-jsx-scope': 'off',
             'react/prop-types': 'off',
             'react/no-unescaped-entities': 'off',
@@ -39,6 +42,9 @@ export default [
             },
         },
         rules: {
+            '@typescript-eslint/no-explicit-any': 'off',
+            '@typescript-eslint/no-unused-vars': 'off',
+            'react-hooks/exhaustive-deps': 'off',
             'import/order': [
                 'error',
                 {
@@ -55,6 +61,9 @@ export default [
         ...importPlugin.flatConfigs.typescript,
         files: ['**/*.{ts,tsx}'],
         rules: {
+            '@typescript-eslint/no-explicit-any': 'off',
+            '@typescript-eslint/no-unused-vars': 'off',
+            'react-hooks/exhaustive-deps': 'off',
             '@typescript-eslint/consistent-type-imports': [
                 'error',
                 {

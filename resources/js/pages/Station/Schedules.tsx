@@ -57,6 +57,8 @@ export default function StationSchedules({ station }: { station: any }) {
 
     const handleCreateSchedule = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!newSchedule.name || !newSchedule.playlist_id) return;
+        setIsLoading(true);
         
         try {
             // First check for conflicts
