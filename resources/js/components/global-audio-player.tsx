@@ -1,5 +1,5 @@
-import { useAudioStore } from '@/stores/audio-store';
 import { Play, Pause, SkipForward, SkipBack, Volume2, VolumeX, X, FileAudio } from 'lucide-react';
+import { useAudioStore } from '@/stores/audio-store';
 
 export function GlobalAudioPlayer() {
     const {

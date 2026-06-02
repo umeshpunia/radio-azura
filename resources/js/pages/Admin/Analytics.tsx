@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import { GlassCard } from '@/components/ui/glass-card';
-import { BarChart3, Users, Clock, Music } from 'lucide-react';
 import axios from 'axios';
+import { BarChart3, Users, Clock, Music } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { GlassCard } from '@/components/ui/glass-card';
+import AppLayout from '@/layouts/app-layout';
 
 export default function Analytics() {
     const [stats, setStats] = useState({ total_listeners: 0, unique_listeners: 0, avg_duration: '0m', total_plays: 0, stations: [] as any[] });

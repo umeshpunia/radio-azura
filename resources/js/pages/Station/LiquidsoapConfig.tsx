@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
 import { Head, usePage } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import { GlassCard } from '@/components/ui/glass-card';
-import { Button } from '@/components/ui/button';
-import { FileCode, Download, Copy, Check } from 'lucide-react';
 import axios from 'axios';
+import { FileCode, Download, Copy, Check } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { GlassCard } from '@/components/ui/glass-card';
+import AppLayout from '@/layouts/app-layout';
 
 export default function LiquidsoapConfig() {
     const { station } = usePage<{ station: { id: string; name: string } }>().props;

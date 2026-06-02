@@ -1,8 +1,8 @@
 import { Head } from '@inertiajs/react';
 import { Globe, Check } from 'lucide-react';
+import { useTranslation, AVAILABLE_LANGUAGES } from '@/hooks/use-translation';
 import AppLayout from '@/layouts/app-layout';
 import SettingsLayout from '@/layouts/settings/layout';
-import { useTranslation, AVAILABLE_LANGUAGES } from '@/hooks/use-translation';
 
 export default function LanguageSettings() {
     const { t, locale, setLocale } = useTranslation();

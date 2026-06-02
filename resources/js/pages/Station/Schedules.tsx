@@ -1,13 +1,13 @@
-import { confirmAction } from '@/lib/alerts';
-import { useState, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import type { BreadcrumbItem } from '@/types';
-import { dashboard } from '@/routes';
+import { Calendar, Plus, Clock, Trash2, ListMusic } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Calendar, Plus, Clock, Trash2, ListMusic } from 'lucide-react';
+import AppLayout from '@/layouts/app-layout';
+import { confirmAction } from '@/lib/alerts';
+import { dashboard } from '@/routes';
+import type { BreadcrumbItem } from '@/types';
 
 
 
@@ -57,6 +57,8 @@ export default function StationSchedules({ station }: { station: any }) {
 
     const handleCreateSchedule = async (e: React.FormEvent) => {
         e.preventDefault();
+        if (!newSchedule.name || !newSchedule.playlist_id) return;
+        setIsLoading(true);
         
         try {
             // First check for conflicts

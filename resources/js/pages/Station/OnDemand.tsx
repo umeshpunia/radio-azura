@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react';
 import { Head, usePage } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import { GlassCard } from '@/components/ui/glass-card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Download, Music, Search } from 'lucide-react';
 import axios from 'axios';
+import { Download, Music, Search } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { GlassCard } from '@/components/ui/glass-card';
+import { Input } from '@/components/ui/input';
+import AppLayout from '@/layouts/app-layout';
 
 interface MediaItem { id: string; title: string; artist: string; album: string; duration: number; file_path: string; }
 

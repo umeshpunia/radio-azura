@@ -1,14 +1,14 @@
-import { confirmAction } from '@/lib/alerts';
-import { useState, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
+import axios from 'axios';
+import { Megaphone, Plus, Trash2, Play, Pause } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
+import { GlassCard } from '@/components/ui/glass-card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { GlassCard } from '@/components/ui/glass-card';
-import { Megaphone, Plus, Trash2, Play, Pause } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
-import axios from 'axios';
+import AppLayout from '@/layouts/app-layout';
+import { confirmAction } from '@/lib/alerts';
 
 interface Ad { id: string; name: string; type: string; audio_path: string; duration_seconds: number; priority: number; is_active: boolean; }
 

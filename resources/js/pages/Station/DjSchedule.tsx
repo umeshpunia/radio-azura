@@ -1,14 +1,14 @@
-import { confirmAction } from '@/lib/alerts';
-import { useState, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
+import axios from 'axios';
+import { Calendar, Plus, Trash2, Pencil, Clock } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
+import { GlassCard } from '@/components/ui/glass-card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { GlassCard } from '@/components/ui/glass-card';
-import { Calendar, Plus, Trash2, Pencil, Clock } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from '@/components/ui/dialog';
-import axios from 'axios';
+import AppLayout from '@/layouts/app-layout';
+import { confirmAction } from '@/lib/alerts';
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const DAY_COLORS = ['bg-red-500/10 text-red-400', 'bg-blue-500/10 text-blue-400', 'bg-green-500/10 text-green-400', 'bg-yellow-500/10 text-yellow-400', 'bg-purple-500/10 text-purple-400', 'bg-pink-500/10 text-pink-400', 'bg-indigo-500/10 text-indigo-400'];

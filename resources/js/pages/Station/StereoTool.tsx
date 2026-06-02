@@ -1,13 +1,13 @@
-import { confirmAction } from '@/lib/alerts';
-import { useState, useEffect } from 'react';
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
+import axios from 'axios';
+import { Sliders, Upload, Trash2, Power, PowerOff } from 'lucide-react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
+import { GlassCard } from '@/components/ui/glass-card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { GlassCard } from '@/components/ui/glass-card';
-import { Sliders, Upload, Trash2, Power, PowerOff } from 'lucide-react';
-import axios from 'axios';
+import AppLayout from '@/layouts/app-layout';
+import { confirmAction } from '@/lib/alerts';
 
 interface Profile { id: string; name: string; binary_path: string | null; profile_path: string | null; is_active: boolean; }
 

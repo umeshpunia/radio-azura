@@ -1,9 +1,9 @@
 import { Head, Link, usePage } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
-import type { BreadcrumbItem } from '@/types';
-import { dashboard } from '@/routes';
-import { MailOpen, Mail, AlertCircle, CheckCircle2, Clock } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
+import { MailOpen, Mail, AlertCircle, CheckCircle2, Clock } from 'lucide-react';
+import AppLayout from '@/layouts/app-layout';
+import { dashboard } from '@/routes';
+import type { BreadcrumbItem } from '@/types';
 
 export default function EmailLogs({ logs }: { logs: any }) {
     const breadcrumbs: BreadcrumbItem[] = [

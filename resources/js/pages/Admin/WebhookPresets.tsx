@@ -1,9 +1,9 @@
-import { useState } from 'react';
 import { Head } from '@inertiajs/react';
-import AppLayout from '@/layouts/app-layout';
+import { Webhook, Copy, Check, MessageSquare } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { GlassCard } from '@/components/ui/glass-card';
-import { Webhook, Copy, Check, MessageSquare } from 'lucide-react';
+import AppLayout from '@/layouts/app-layout';
 
 const PRESETS = [
     {
